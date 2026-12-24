@@ -21,7 +21,7 @@ A local Python and Flask network diagnostic dashboard that runs Windows `tracert
 ## Installation
 
 ```powershell
-git clone https://github.com/YOUR-USERNAME/NetRoute-Explorer.git
+git clone https://github.com/adeelkhorram/NetRoute-Explorer.git
 cd NetRoute-Explorer
 python -m venv venv
 venv\Scripts\activate
