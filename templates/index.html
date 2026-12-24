@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NetRoute Explorer</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">N</span><div><strong>NetRoute</strong><small>EXPLORER</small></div></div>
+      <div class="side-label">WORKSPACE</div>
+      <a class="nav-item active" href="#"><span>◉</span> Route dashboard</a>
+      <div class="side-note">
+        <span class="pulse"></span>
+        LOCAL DIAGNOSTICS
+      </div>
+      <div class="sidebar-bottom">
+        <div class="side-label">ABOUT</div>
+        <p>Traceroute visualization and approximate public-IP geolocation.</p>
+        <span class="version">VERSION 0.1.0</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div><div class="eyebrow">NETWORK INTELLIGENCE</div><h1>Route dashboard</h1></div>
+        <div class="local-pill"><span></span> Running locally</div>
+      </header>
+
+      <section class="controls panel">
+        <div class="section-heading"><div><h2>Trace destination</h2><p>Run a Windows traceroute and map responding public hops.</p></div></div>
+        <div class="input-row">
+          <label class="target-input"><span>DESTINATION HOST OR IP</span><input id="target" value="google.com" placeholder="e.g. google.com"></label>
+          <button id="traceBtn" class="primary-btn">Run traceroute <span>↗</span></button>
+        </div>
+        <div class="control-footer">
+          <span>Windows tracert · ICMP probes · Maximum 20 hops</span>
+          <span id="traceStatus" class="status-text">Ready for a trace</span>
+        </div>
+      </section>
+
+      <section class="stats-grid">
+        <div class="stat-card panel"><span>DESTINATION IP</span><strong id="destinationIp">—</strong><small>Resolved address</small></div>
+        <div class="stat-card panel"><span>TOTAL HOPS</span><strong id="totalHops">—</strong><small>Parsed route entries</small></div>
+        <div class="stat-card panel"><span>RESPONDING HOPS</span><strong id="respondingHops">—</strong><small>Returned an IP address</small></div>
+        <div class="stat-card panel"><span>LOCATED HOPS</span><strong id="locatedHops">—</strong><small>Public IP coordinates found</small></div>
+      </section>
+
+      <section class="map-panel panel">
+        <div class="panel-heading map-heading"><div><h2>Geographical route</h2><p>Estimated locations of public IP hops</p></div><span class="map-legend"><i></i> Located hop <i class="legend-packet"></i> Animated packet</span></div>
+        <div class="animation-toolbar">
+          <div class="animation-actions">
+            <button id="animationToggle" class="secondary-btn" type="button">Ⅱ Pause</button>
+            <button id="animationReplay" class="quiet-btn" type="button">↻ Replay</button>
+          </div>
+          <label class="speed-control"><span>ANIMATION SPEED</span><input id="animationSpeed" type="range" min="1" max="4" step="1" value="2"><b id="speedLabel">2×</b></label>
+          <span id="animationState" class="animation-state">Waiting for route</span>
+        </div>
+        <div id="map"></div>
+        <div class="map-footnote">Markers show approximate IP geolocation. Solid lines connect consecutive located hops; dashed lines indicate a geographic gap where one or more intermediate hops could not be mapped. Animated dots are a visualization of the measured route, not captured network packets.</div>
+      </section>
+
+      <section class="lower-grid">
+        <div class="panel table-panel">
+          <div class="panel-heading"><div><h2>Hop analysis</h2><p>Response and geolocation details</p></div><span id="hopCountLabel" class="count-tag">0 HOPS</span></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>HOP</th><th>IP ADDRESS</th><th>LOCATION / ISP</th><th>LATENCY</th><th>STATUS</th></tr></thead>
+            <tbody id="hopTable"><tr><td colspan="5" class="empty">Run a traceroute to inspect network hops.</td></tr></tbody></table>
+          </div>
+        </div>
+        <div class="panel tools-panel">
+          <div class="panel-heading"><div><h2>Route tools</h2><p>Compare destinations or monitor a route</p></div></div>
+          <div class="tool-block">
+            <h3>Compare destinations</h3>
+            <p>Run traces to two or more hosts (up to four).</p>
+            <textarea id="compareTargets" rows="3" placeholder="google.com&#10;cloudflare.com"></textarea>
+            <button id="compareBtn" class="secondary-btn">Compare routes</button>
+            <div id="compareResults" class="mini-results"></div>
+          </div>
+          <div class="tool-block">
+            <h3>Live monitoring</h3>
+            <p>Repeat traceroute at a controlled interval.</p>
+            <label class="small-label">INTERVAL (SECONDS)</label>
+            <input id="monitorInterval" type="number" min="30" max="3600" value="60">
+            <div class="button-pair"><button id="startMonitor" class="secondary-btn">Start</button><button id="stopMonitor" class="quiet-btn" disabled>Stop</button></div>
+            <div id="monitorStatus" class="monitor-status">Monitoring is stopped.</div>
+            <div id="monitorHistory" class="history"></div>
+          </div>
+        </div>
+      </section>
+
+      <details class="panel raw-panel"><summary>Raw traceroute output</summary><pre id="rawOutput">No trace has been run.</pre></details>
+      <footer>NetRoute Explorer · Python + Flask + Leaflet · For authorized network diagnostics</footer>
+    </main>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+          integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="{{ url_for('static', filename='js/map.js') }}"></script>
+</body>
+</html>
